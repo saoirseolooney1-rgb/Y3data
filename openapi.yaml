@@ -1,0 +1,321 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification for Data Handling Challenge
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: sessions
+    description: Student session operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List all student sessions
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: class
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Save a student session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+    delete:
+      operationId: deleteAllSessions
+      tags: [sessions]
+      summary: Delete all student sessions
+      responses:
+        "200":
+          description: All sessions deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get a single student session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateSession
+      tags: [sessions]
+      summary: Update a student session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    DataRow:
+      type: object
+      properties:
+        category:
+          type: string
+        number:
+          type: integer
+      required:
+        - category
+        - number
+
+    BarChartBar:
+      type: object
+      properties:
+        category:
+          type: string
+        value:
+          type: integer
+      required:
+        - category
+        - value
+
+    PictogramRow:
+      type: object
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+        keyValue:
+          type: integer
+        hasHalf:
+          type: boolean
+      required:
+        - category
+        - count
+        - keyValue
+        - hasHalf
+
+    Session:
+      type: object
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        class:
+          type: string
+        surveyTitle:
+          type: ["string", "null"]
+        dataTable:
+          type: array
+          items:
+            $ref: "#/components/schemas/DataRow"
+        barChart:
+          type: array
+          items:
+            $ref: "#/components/schemas/BarChartBar"
+        barChartCorrect:
+          type: ["boolean", "null"]
+        pictogram:
+          type: array
+          items:
+            $ref: "#/components/schemas/PictogramRow"
+        pictogramKey:
+          type: ["integer", "null"]
+        pictogramCorrect:
+          type: ["boolean", "null"]
+        step1Completed:
+          type: boolean
+        step2Completed:
+          type: boolean
+        step3Completed:
+          type: boolean
+        startedAt:
+          type: string
+        completedAt:
+          type: ["string", "null"]
+        timeTakenSeconds:
+          type: ["integer", "null"]
+      required:
+        - id
+        - firstName
+        - class
+        - dataTable
+        - barChart
+        - barChartCorrect
+        - pictogram
+        - pictogramKey
+        - pictogramCorrect
+        - step1Completed
+        - step2Completed
+        - step3Completed
+        - startedAt
+        - completedAt
+        - timeTakenSeconds
+
+    SessionInput:
+      type: object
+      properties:
+        firstName:
+          type: string
+        class:
+          type: string
+        surveyTitle:
+          type: ["string", "null"]
+        dataTable:
+          type: array
+          items:
+            $ref: "#/components/schemas/DataRow"
+        barChart:
+          type: array
+          items:
+            $ref: "#/components/schemas/BarChartBar"
+        barChartCorrect:
+          type: ["boolean", "null"]
+        pictogram:
+          type: array
+          items:
+            $ref: "#/components/schemas/PictogramRow"
+        pictogramKey:
+          type: ["integer", "null"]
+        pictogramCorrect:
+          type: ["boolean", "null"]
+        step1Completed:
+          type: boolean
+        step2Completed:
+          type: boolean
+        step3Completed:
+          type: boolean
+        startedAt:
+          type: string
+        completedAt:
+          type: ["string", "null"]
+        timeTakenSeconds:
+          type: ["integer", "null"]
+      required:
+        - firstName
+        - class
+        - dataTable
+        - step1Completed
+        - step2Completed
+        - step3Completed
+        - startedAt
+
+    SessionUpdate:
+      type: object
+      properties:
+        surveyTitle:
+          type: ["string", "null"]
+        dataTable:
+          type: array
+          items:
+            $ref: "#/components/schemas/DataRow"
+        barChart:
+          type: array
+          items:
+            $ref: "#/components/schemas/BarChartBar"
+        barChartCorrect:
+          type: ["boolean", "null"]
+        pictogram:
+          type: array
+          items:
+            $ref: "#/components/schemas/PictogramRow"
+        pictogramKey:
+          type: ["integer", "null"]
+        pictogramCorrect:
+          type: ["boolean", "null"]
+        step1Completed:
+          type: boolean
+        step2Completed:
+          type: boolean
+        step3Completed:
+          type: boolean
+        completedAt:
+          type: ["string", "null"]
+        timeTakenSeconds:
+          type: ["integer", "null"]
+
+    DeleteResult:
+      type: object
+      properties:
+        deleted:
+          type: integer
+      required:
+        - deleted
